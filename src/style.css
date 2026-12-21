@@ -1,0 +1,235 @@
+@font-face {
+  font-family: 'Cinzel';
+  src:
+    url('./assets/fonts/cinzel_regular.ttf') format('truetype'),
+    url('./fonts/cinzel_regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  src:
+    url('./assets/fonts/cinzel_bold.ttf') format('truetype'),
+    url('./fonts/cinzel_bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --bg-outer: #0e1726;
+  --bg-title: #1b3b6c;
+  --bg-main: #0080ff;
+  --text-light: #ffffff;
+  --text-gold: #ffd84d;
+  --text-green: #5cff8d;
+  --text-danger: #ff4c4c;
+
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-outer);
+  color: var(--text-light);
+  font-family: var(--font-display);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100dvw;
+  height: 100dvh;
+}
+
+#app {
+  position: relative;
+  width: min(100dvw, calc(100dvh * 480 / 800));
+  height: min(100dvh, calc(100dvw * 800 / 480));
+  aspect-ratio: 480 / 800;
+  overflow: hidden;
+  background-color: var(--bg-title);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-aspect-ratio: 480 / 800) {
+  #app {
+    width: 100dvw;
+    height: 100dvh;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+}
+
+/* Full-stage screen container */
+.ctg-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+/* Crisp sprite & canvas helpers */
+canvas,
+.ctg-sprite {
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  pointer-events: auto;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Reusable button styles */
+.ctg-btn,
+.ctg-img-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-display);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  touch-action: manipulation;
+  transition: transform 80ms ease, filter 120ms ease, opacity 120ms ease;
+}
+
+.ctg-btn:hover,
+.ctg-img-btn:hover {
+  filter: brightness(1.08);
+}
+
+.ctg-btn:active,
+.ctg-img-btn:active {
+  transform: scale(0.95);
+  filter: brightness(0.96);
+}
+
+.ctg-btn:disabled,
+.ctg-img-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  filter: none;
+}
+
+.ctg-btn:focus-visible,
+.ctg-img-btn:focus-visible {
+  outline: 2px solid var(--text-gold);
+  outline-offset: 2px;
+}
+
+/* Standard translucent dark pill button (mute, back, resume) */
+.ctg-pill-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(14, 23, 38, 0.72);
+  color: var(--text-light);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  min-width: 48px;
+  min-height: 48px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  backdrop-filter: blur(4px);
+  touch-action: manipulation;
+  transition: transform 80ms ease, background-color 120ms ease;
+}
+
+.ctg-pill-btn:hover {
+  background: rgba(27, 59, 108, 0.88);
+}
+
+.ctg-pill-btn:active {
+  transform: scale(0.95);
+}
+
+/* Modal / Pause / Loading overlays */
+.ctg-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.86);
+  z-index: 30;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
+    calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  text-align: center;
+}
+
+.ctg-text-shadow {
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.85),
+    0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Thin progress bar for boot splash */
+.ctg-progress-track {
+  width: min(260px, 72%);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.ctg-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #4db8ff, #ffd84d);
+  border-radius: 999px;
+  transition: width 120ms ease-out;
+}
